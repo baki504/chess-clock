@@ -3,6 +3,8 @@
 FIDE標準の持ち時間に対応した、iPhone向けのチェスクロック。
 外部依存ゼロの単一HTML + Service Worker で、**オフラインでも動作**します。
 
+**公開URL:** https://baki504.github.io/chess-clock/
+
 ## 時間設定
 
 並びは chess.com の対局作成画面に合わせてあります。既定は **15 | 10**（FIDE公式ラピッド）。
@@ -64,7 +66,7 @@ chess.com 自体の既定は 10分（加算なし）ですが、物理クロッ�
 
 ## iPhoneにインストール
 
-1. Safari でこのページを開く
+1. Safari で https://baki504.github.io/chess-clock/ を開く
 2. 共有ボタン <kbd>􀈂</kbd> → **ホーム画面に追加**
 3. ホーム画面のアイコンから起動すると、全画面アプリとして動作します
 
