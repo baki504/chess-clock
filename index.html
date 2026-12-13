@@ -39,8 +39,8 @@ html,body{height:100%;margin:0;background:#000;color:#fff;overflow:hidden;
    沈んだ側はフラットのまま、動いている側だけが中央の合わせ目を
    支点に外側の端へ向かって持ち上がる。
    下には決して沈まないので液晶部分に重なることがない。 */
-/* 押し間違え防止のため天板は大きく取る。基本220px、画面が足りなければ83pxまで縮む */
-#deck{flex:0 1 220px;min-height:83px;padding:21px 8px 10px;margin-bottom:9px;
+/* 押し間違え防止のため天板は大きく取る。基本220px、画面が足りなければ91pxまで縮む */
+#deck{flex:0 1 220px;min-height:91px;padding:29px 8px 10px;margin-bottom:9px;
   border-radius:13px;background:linear-gradient(#090b0d,#171b20);
   box-shadow:inset 0 2px 7px rgba(0,0,0,.85)}
 #rocker{height:100%;display:flex}
@@ -57,12 +57,15 @@ html,body{height:100%;margin:0;background:#000;color:#fff;overflow:hidden;
 .half:last-child{border-radius:2px 12px 8px 2px}
 /* 浮く側は上に伸ばして天面だけを斜めに切る。下端は押された側と揃ったまま、
    合わせ目から外側へ向かって厚みが増す楔形になる。影も強めて高さを強調 */
-#rocker.upL .half:first-child{margin-top:-18px;
-  clip-path:polygon(0 0,100% 18px,100% 100%,0 100%);
+#rocker.upL .half:first-child{margin-top:-26px;
+  clip-path:polygon(0 0,100% 26px,100% 100%,0 100%);
   filter:drop-shadow(0 6px 9px rgba(0,0,0,.62))}
-#rocker.upR .half:last-child{margin-top:-18px;
-  clip-path:polygon(0 18px,100% 0,100% 100%,0 100%);
+#rocker.upR .half:last-child{margin-top:-26px;
+  clip-path:polygon(0 26px,100% 0,100% 100%,0 100%);
   filter:drop-shadow(0 6px 9px rgba(0,0,0,.62))}
+/* 沈んだ側は少し暗くして、どちらが浮いているかを一目でわかるようにする */
+#rocker.upL .half:last-child,#rocker.upR .half:first-child{
+  filter:brightness(.86) drop-shadow(0 2px 2px rgba(0,0,0,.45))}
 
 /* 桁の高さに合わせて液晶面の高さを決める＝上下に無駄な余白を作らない */
 #panel{flex:none;width:100%;aspect-ratio:7.4;margin-bottom:15px;
