@@ -29,6 +29,8 @@ html,body{height:100%;margin:0;background:#000;color:#fff;overflow:hidden;
 /* 縦に並べ、画面に収まらないときは天板だけが縮む（液晶とボタンは固定） */
 #device{margin:auto 0;padding:10px;min-height:0;
   display:flex;flex-direction:column;
+  /* 上端を少し手前に傾け、遠近感で天板のボタンを大きく見せる */
+  transform:perspective(1400px) rotateX(-5deg) scale(.97);transform-origin:50% 60%;
   background:linear-gradient(#15181c,#05070a);border-radius:20px;
   box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 10px 30px rgba(0,0,0,.75)}
 
