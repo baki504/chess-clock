@@ -26,7 +26,11 @@ html,body{height:100%;margin:0;background:#000;color:#fff;overflow:hidden;
   padding-right:max(12px,env(safe-area-inset-right))}
 
 /* ── 筐体 — 天板・液晶・ボタンをひと続きの黒いボディにまとめる ── */
-#device{margin:auto 0;padding:10px;
+/* 縦に並べ、画面に収まらないときは天板だけが縮む（液晶とボタンは固定） */
+#device{margin:auto 0;padding:10px;min-height:0;
+  display:flex;flex-direction:column;
+  /* 上端を少し手前に傾け、遠近感で天板のボタンを大きく見せる */
+  transform:perspective(1400px) rotateX(-5deg) scale(.97);transform-origin:50% 60%;
   background:linear-gradient(#15181c,#05070a);border-radius:20px;
   box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 10px 30px rgba(0,0,0,.75)}
 
@@ -35,7 +39,8 @@ html,body{height:100%;margin:0;background:#000;color:#fff;overflow:hidden;
    沈んだ側はフラットのまま、動いている側だけが中央の合わせ目を
    支点に外側の端へ向かって持ち上がる。
    下には決して沈まないので液晶部分に重なることがない。 */
-#deck{height:83px;padding:21px 8px 10px;margin-bottom:9px;
+/* 押し間違え防止のため天板は大きく取る。基本220px、画面が足りなければ91pxまで縮む */
+#deck{flex:0 1 220px;min-height:91px;padding:29px 8px 10px;margin-bottom:9px;
   border-radius:13px;background:linear-gradient(#090b0d,#171b20);
   box-shadow:inset 0 2px 7px rgba(0,0,0,.85)}
 #rocker{height:100%;display:flex}
@@ -52,15 +57,18 @@ html,body{height:100%;margin:0;background:#000;color:#fff;overflow:hidden;
 .half:last-child{border-radius:2px 12px 8px 2px}
 /* 浮く側は上に伸ばして天面だけを斜めに切る。下端は押された側と揃ったまま、
    合わせ目から外側へ向かって厚みが増す楔形になる。影も強めて高さを強調 */
-#rocker.upL .half:first-child{margin-top:-18px;
-  clip-path:polygon(0 0,100% 18px,100% 100%,0 100%);
+#rocker.upL .half:first-child{margin-top:-26px;
+  clip-path:polygon(0 0,100% 26px,100% 100%,0 100%);
   filter:drop-shadow(0 6px 9px rgba(0,0,0,.62))}
-#rocker.upR .half:last-child{margin-top:-18px;
-  clip-path:polygon(0 18px,100% 0,100% 100%,0 100%);
+#rocker.upR .half:last-child{margin-top:-26px;
+  clip-path:polygon(0 26px,100% 0,100% 100%,0 100%);
   filter:drop-shadow(0 6px 9px rgba(0,0,0,.62))}
+/* 沈んだ側は少し暗くして、どちらが浮いているかを一目でわかるようにする */
+#rocker.upL .half:last-child,#rocker.upR .half:first-child{
+  filter:brightness(.86) drop-shadow(0 2px 2px rgba(0,0,0,.45))}
 
 /* 桁の高さに合わせて液晶面の高さを決める＝上下に無駄な余白を作らない */
-#panel{width:100%;aspect-ratio:7.4;margin-bottom:15px;
+#panel{flex:none;width:100%;aspect-ratio:7.4;margin-bottom:15px;
   position:relative;overflow:hidden;display:flex;align-items:stretch;
   border-radius:6px;padding:4px 8px;
   background:linear-gradient(168deg,#cfd2ce 0%,#c1c5c1 46%,#b3b7b3 100%);
@@ -88,7 +96,7 @@ html,body{height:100%;margin:0;background:#000;color:#fff;overflow:hidden;
 @keyframes flash{50%{opacity:.35}}
 
 /* ── 状態表示と操作バー ─────────────────── */
-#bar{display:flex;align-items:center;justify-content:space-evenly;
+#bar{flex:none;display:flex;align-items:center;justify-content:space-evenly;
   width:100%;max-width:400px;margin:0 auto;padding-bottom:3px}
 /* 液晶下のボタンも天板のプランジャーと同じ押し心地の見た目にする */
 .btn{border:none;cursor:pointer;font-family:inherit;
