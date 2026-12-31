@@ -160,6 +160,12 @@ html,body{height:100%;margin:0;background:#000;color:#fff;overflow:hidden;
 .opt.sel{background:linear-gradient(168deg,#dde3d6 0%,#d0d7c8 46%,#c4ccbb 100%)}
 .opt.sel::after{opacity:1}
 
+/* 選択肢ではなく実行ボタンなので、ドットの代わりに再生の三角を置く */
+.opt.test::after{width:0;height:0;margin-top:-7px;border-radius:0;opacity:.75;background:none;
+  border-style:solid;border-width:7px 0 7px 11px;border-color:transparent transparent transparent #141813}
+.opt.test:active{filter:brightness(.88)}
+.opt.test.off{opacity:.45;pointer-events:none}
+
 #customBox{width:100%;max-width:440px;display:none;gap:7px;flex-direction:column;margin:1px 0 10px}
 #customBox.show{display:flex}
 .row{display:flex;align-items:center;justify-content:space-between;
@@ -185,6 +191,7 @@ html,body{height:100%;margin:0;background:#000;color:#fff;overflow:hidden;
   .opt:hover::after{opacity:.32}
   .opt.sel:hover{background:linear-gradient(168deg,#e7ede0 0%,#dae1d2 46%,#ced6c5 100%)}
   .opt.sel:hover::after{opacity:1}
+  .opt.test:hover::after{opacity:1}
   .row input:hover,.row input:focus{outline:none;
     background:linear-gradient(168deg,#d2d6d2,#bec2be)}
 }
@@ -230,6 +237,10 @@ html,body{height:100%;margin:0;background:#000;color:#fff;overflow:hidden;
   <div class="opt toggle" id="soundOpt">
     <div class="t"><span data-i18n="sound">効果音</span> <span id="soundState">ON</span></div>
     <div class="d" data-i18n="soundD">着手時のクリック音と時間切れ音</div>
+  </div>
+  <div class="opt toggle test" id="soundTest">
+    <div class="t" data-i18n="test">音量テスト</div>
+    <div class="d" data-i18n="testD">時間切れの音を鳴らして確認</div>
   </div>
 
   <div class="grp" data-i18n="lang">言語</div>
@@ -322,6 +333,7 @@ const I18N={
   cMoves:'第1期間の手数（0＝なし）', cAdd:'通過後の追加（分）',
   options:'オプション',
   sound:'効果音', soundD:'着手時のクリック音と時間切れ音',
+  test:'音量テスト', testD:'時間切れの音を鳴らして確認',
   lang:'言語',
   cancel:'キャンセル', apply:'適用してリセット',
   confirmReset:'対局をリセットしますか？',
@@ -333,7 +345,8 @@ const I18N={
   cBase:'Base time (min)', cInc:'Increment (sec)',
   cMoves:'Moves in period 1 (0 = none)', cAdd:'Added after period 1 (min)',
   options:'OPTIONS',
-  sound:'Sound', soundD:'Click on each move, tone on flag fall',
+  sound:'Sound', soundD:'Click on each move, alarm on flag fall',
+  test:'Test volume', testD:'Play the flag-fall alarm',
   lang:'LANGUAGE',
   cancel:'Cancel', apply:'Apply and reset',
   confirmReset:'Reset the game?',
@@ -388,6 +401,7 @@ let P, active, started, over, paused, t0, ms0, midSig='';
 let pressed = 1;
 
 function reset(){
+  stopAlarm();
   const tc=cfg.tc;
   P=[0,1].map(()=>({ms: tc.stages[0].base*1000, moves:0, stage:0, inStage:0, flag:false, sig:''}));
   active=null; started=false; over=false; paused=false;
@@ -440,6 +454,7 @@ function tap(i){
 // ▶ で対局開始。浮いている側の時計から動き出す
 function start(){
   if(started||over) return;
+  if(cfg.sound) audio();
   setActive(1-pressed);
 }
 
@@ -450,6 +465,7 @@ function pause(){
 }
 function resume(){
   if(!paused) return;
+  if(cfg.sound) audio();
   paused=false;
   if(active!==null){ ms0=P[active].ms; t0=performance.now(); }
   wake();
@@ -495,7 +511,7 @@ function render(){
 function tick(){
   if(started&&!paused&&!over&&active!==null&&remaining(active)<=0){
     P[active].ms=0; P[active].flag=true; over=true;
-    beep(180,.6);
+    alarm();
   }
   render();
   requestAnimationFrame(tick);
@@ -503,16 +519,35 @@ function tick(){
 
 /* ═══ 効果音 / スリープ防止 ══════════════════════════ */
 let ac=null;
-function beep(f,d){
-  if(!cfg.sound) return;
+// iOS はユーザー操作の中で一度起こしておかないと、後から音を出せない
+function audio(){
   try{
     ac = ac || new (window.AudioContext||window.webkitAudioContext)();
-    if(ac.state==='suspended') ac.resume();
-    const o=ac.createOscillator(), g=ac.createGain();
-    o.frequency.value=f; o.type='sine'; o.connect(g); g.connect(ac.destination);
-    g.gain.setValueAtTime(.18,ac.currentTime);
-    g.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+d);
-    o.start(); o.stop(ac.currentTime+d);
+    if(ac.state!=='running') ac.resume().catch(()=>{});
+  }catch(e){}
+  return ac;
+}
+function tone(f,at,d,vol,type){
+  const o=ac.createOscillator(), g=ac.createGain(), t0=ac.currentTime+at;
+  o.frequency.value=f; o.type=type; o.connect(g); g.connect(ac.destination);
+  g.gain.setValueAtTime(vol,t0);
+  g.gain.exponentialRampToValueAtTime(.0001,t0+d);
+  o.start(t0); o.stop(t0+d);
+  return o;
+}
+function beep(f,d){
+  if(!cfg.sound || !audio()) return;
+  try{ tone(f,0,d,.18,'sine'); }catch(e){}
+}
+// 時間切れのアラーム。スマホの小さなスピーカーでもよく通る高さで「ピピピッ」を3回
+let alarmOsc=[];
+function stopAlarm(){ alarmOsc.forEach(o=>{ try{ o.stop(); }catch(e){} }); alarmOsc=[]; }
+function alarm(){
+  if(!cfg.sound || !audio()) return;
+  stopAlarm();
+  try{
+    for(let k=0;k<3;k++) for(let n=0;n<3;n++)
+      alarmOsc.push(tone(1760, k*.75+n*.15, .13, .5, 'square'));
   }catch(e){}
 }
 let wl=null;
@@ -594,10 +629,13 @@ document.getElementById('langEn').onclick=()=>setLang('en');
 function syncSound(){
   document.getElementById('soundState').textContent=cfg.sound?'ON':'OFF';
   document.getElementById('soundOpt').classList.toggle('sel', cfg.sound);
+  document.getElementById('soundTest').classList.toggle('off', !cfg.sound);
 }
 document.getElementById('soundOpt').onclick=()=>{
   cfg.sound=!cfg.sound; save(); syncSound();
+  if(!cfg.sound) stopAlarm();
 };
+document.getElementById('soundTest').onclick=alarm;
 document.addEventListener('gesturestart',e=>e.preventDefault());
 document.addEventListener('dblclick',e=>e.preventDefault());
 
