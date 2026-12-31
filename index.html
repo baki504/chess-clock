@@ -96,8 +96,8 @@ html,body{height:100%;margin:0;background:#000;color:#fff;overflow:hidden;
 @keyframes flash{50%{opacity:.35}}
 
 /* ── 状態表示と操作バー ─────────────────── */
-#bar{flex:none;display:flex;align-items:center;justify-content:space-evenly;
-  width:100%;max-width:400px;margin:0 auto;padding-bottom:3px}
+#bar{flex:none;display:flex;align-items:center;gap:14px;
+  width:100%;max-width:520px;margin:0 auto;padding:0 4px 3px}
 /* 液晶下のボタンも天板のプランジャーと同じ押し心地の見た目にする */
 .btn{border:none;cursor:pointer;font-family:inherit;
   display:flex;align-items:center;justify-content:center;gap:6px;
@@ -110,9 +110,14 @@ html,body{height:100%;margin:0;background:#000;color:#fff;overflow:hidden;
 .btn:active{transform:translateY(2px);
   background:linear-gradient(#e9ecee,#d3d7db);
   box-shadow:0 1px 0 #a7adb4,0 2px 4px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.7)}
-.btn.icon{width:64px;padding:0;font-size:17px}
-/* 実機の ▶/II 刻印。印刷なので状態によらず濃さは一定 */
-.btn.key{width:64px;padding:0;font-size:13px;gap:0;letter-spacing:.04em}
+/* 盤の横から手早く押せるよう幅いっぱいに取る。高さは画面が低いときだけ縮める */
+#bar .btn{flex:1 1 0;min-width:0;height:clamp(46px,15vh,60px);padding:0;border-radius:12px}
+/* 最もよく使う中央の ▶/II は少し広く */
+#bar .btn.key{flex-grow:1.35}
+/* アイコンは文字だと端末のフォントで大きさが変わるため SVG で描く */
+#bar svg{display:block;height:28px;width:auto;fill:none;stroke:currentColor;
+  stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+#bar .key svg{height:24px;fill:currentColor;stroke:none}
 #hint{display:none;flex:none;text-align:center;font-size:10px;color:#39424e;padding:8px 0 4px}
 @media (orientation:portrait){#hint{display:block}}
 
@@ -202,9 +207,9 @@ html,body{height:100%;margin:0;background:#000;color:#fff;overflow:hidden;
     </div>
 
     <div id="bar">
-      <button class="btn icon" id="btnSet">&#9881;&#65038;</button>
-      <button class="btn key" id="btnPause">&#9654;&#65038;/II</button>
-      <button class="btn icon" id="btnReset">↺</button>
+      <button class="btn icon" id="btnSet" aria-label="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.3 5.0L10.4 2.1L13.6 2.1L13.7 5.0L15.7 5.8L17.9 3.9L20.1 6.1L18.2 8.3L19.0 10.3L21.9 10.4L21.9 13.6L19.0 13.7L18.2 15.7L20.1 17.9L17.9 20.1L15.7 18.2L13.7 19.0L13.6 21.9L10.4 21.9L10.3 19.0L8.3 18.2L6.1 20.1L3.9 17.9L5.8 15.7L5.0 13.7L2.1 13.6L2.1 10.4L5.0 10.3L5.8 8.3L3.9 6.1L6.1 3.9L8.3 5.8Z"/><circle cx="12" cy="12" r="3"/></svg></button>
+      <button class="btn key" id="btnPause" aria-label="Start / Pause"><svg viewBox="0 0 46 24" aria-hidden="true"><path d="M2 3.5v17a1 1 0 0 0 1.5.9L17.5 12.9a1 1 0 0 0 0-1.8L3.5 2.6A1 1 0 0 0 2 3.5Z"/><rect x="31" y="3" width="4.5" height="18" rx="1"/><rect x="39.5" y="3" width="4.5" height="18" rx="1"/><path d="M27.5 2.5L22 21.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+      <button class="btn icon" id="btnReset" aria-label="Reset"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4.5v5h5M4.6 9.5A8.3 8.3 0 1 1 3.8 13.5"/></svg></button>
     </div>
   </div>
 
